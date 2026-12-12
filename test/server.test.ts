@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
-const server = new URL("../src/mapper/server.ts", import.meta.url).pathname;
+const server = fileURLToPath(new URL("../src/mapper/server.ts", import.meta.url));
 
 /** リクエストをまとめて流し、レスポンスを順に返す */
 function call(...requests: [method: string, params: object][]) {
