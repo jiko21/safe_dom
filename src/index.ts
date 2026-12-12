@@ -1,0 +1,53 @@
+/** content mapper が `.html` から生成する型の形 */
+export type HtmlSchema = {
+  ids: object;
+  data: Record<string, object>;
+};
+
+export type TypedOptions = {
+  /** 検索の起点。省略すると `document` */
+  root?: ParentNode;
+};
+
+/** 属性名と値が一致する要素を返す。値をセレクタに埋め込まないので、エスケープが要らない */
+const find = (root: ParentNode, attribute: string, value: string | undefined): Element[] =>
+  [...root.querySelectorAll(`[${attribute.replace(/[^\w\u0080-\uffff-]/g, "\\$&")}]`)].filter(
+    (element) => value === undefined || element.getAttribute(attribute) === value,
+  );
+
+/** dataset のキー (userId) を属性名 (data-user-id) にする */
+const dataAttribute = (name: string): string => `data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+
+function required<T>(element: unknown, description: string): T {
+  if (!element) throw new Error(`要素が見つかりません: ${description}`);
+  return element as T;
+}
+
+/**
+ * HTML の Schema で型付けした DOM 取得APIを返す。
+ * 実行時に確認するのは要素の有無だけで、タグは検証しない。
+ */
+export function typed<S extends HtmlSchema>({ root = document }: TypedOptions = {}) {
+  type Id = keyof S["ids"] & string;
+  type Name = keyof S["data"] & string;
+  type Value<K extends Name> = keyof S["data"][K] & string;
+
+  return {
+    getElementById<K extends Id>(id: K): S["ids"][K] {
+      const element =
+        "getElementById" in root
+          ? (root as Document).getElementById(id)
+          : find(root, "id", id)[0];
+      return required(element, `#${id}`);
+    },
+
+    getByData<K extends Name, V extends Value<K>>(name: K, value: V): S["data"][K][V] {
+      const attribute = dataAttribute(name);
+      return required(find(root, attribute, value)[0], `[${attribute}="${value}"]`);
+    },
+
+    getAllByData<K extends Name, V extends Value<K>>(name: K, value?: V): S["data"][K][V][] {
+      return find(root, dataAttribute(name), value) as S["data"][K][V][];
+    },
+  };
+}

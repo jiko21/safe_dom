@@ -31,6 +31,7 @@
     "node": ">=26"
   },
   "exports": {
+    ".": "./src/index.ts",
     "./package.json": "./package.json"
   },
   "typescript": {
