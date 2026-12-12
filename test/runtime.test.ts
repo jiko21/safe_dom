@@ -47,3 +47,21 @@ test("root を省略すると document を使う", () => {
     Reflect.deleteProperty(globalThis, "document");
   }
 });
+
+// 型だけの確認。呼び出さないので実行はされず、pnpm typecheck で検査する
+export function getAllByDataTypes() {
+  type Typed = {
+    ids: {};
+    data: { action: { save: HTMLButtonElement; help: HTMLAnchorElement } };
+  };
+  const dom = typed<Typed>();
+  const value = "save" as "save" | undefined;
+
+  const exact: HTMLButtonElement[] = dom.getAllByData("action", "save");
+  // @ts-expect-error value が undefined かもしれないので、全要素型の union になる
+  const optional: HTMLButtonElement[] = dom.getAllByData("action", value);
+  // @ts-expect-error value を省略すると全要素型の union になる
+  const omitted: HTMLButtonElement[] = dom.getAllByData("action");
+
+  return [exact, optional, omitted];
+}

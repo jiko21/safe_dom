@@ -32,6 +32,13 @@ export function typed<S extends HtmlSchema>({ root = document }: TypedOptions = 
   type Name = keyof S["data"] & string;
   type Value<K extends Name> = keyof S["data"][K] & string;
 
+  // value が undefined になり得る呼び出しは、2つ目の型 (全要素型の union) になる
+  function getAllByData<K extends Name, V extends Value<K>>(name: K, value: V): S["data"][K][V][];
+  function getAllByData<K extends Name>(name: K, value?: Value<K>): S["data"][K][Value<K>][];
+  function getAllByData(name: Name, value?: string): unknown[] {
+    return find(root, dataAttribute(name), value);
+  }
+
   return {
     getElementById<K extends Id>(id: K): S["ids"][K] {
       const element =
@@ -46,8 +53,6 @@ export function typed<S extends HtmlSchema>({ root = document }: TypedOptions = 
       return required(find(root, attribute, value)[0], `[${attribute}="${value}"]`);
     },
 
-    getAllByData<K extends Name, V extends Value<K>>(name: K, value?: V): S["data"][K][V][] {
-      return find(root, dataAttribute(name), value) as S["data"][K][V][];
-    },
+    getAllByData,
   };
 }
