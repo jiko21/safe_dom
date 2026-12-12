@@ -34,7 +34,7 @@ tsc --runExternalCode --noEmit
 Bun の `import page from "./index.html"` と併用する場合は、
 mapper のエントリに `"options": { "bunHtmlBundle": true }` を追加します。
 
-完全な例は `examples/basic/` にあります。
+型チェック用の例が `examples/basic/` にあります。型エラーになる書き方も含むので、ブラウザでは実行しません。
 
 ## 制限
 
