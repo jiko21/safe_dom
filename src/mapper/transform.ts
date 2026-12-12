@@ -51,7 +51,8 @@ function valueRange(content: string, element: Element, name: string) {
   const location = element.sourceCodeLocation?.attrs?.[name];
   if (!location) return undefined;
   const source = content.slice(location.startOffset, location.endOffset);
-  const prefix = /^[^=]*=\s*/.exec(source);
+  // HTML が空白とみなすのは ASCII の空白だけ。\s だと値の先頭の NBSP なども削れる
+  const prefix = /^[^=]*=[\t\n\f\r ]*/.exec(source);
   if (!prefix) return undefined;
   const start = location.startOffset + prefix[0].length;
   return { start, length: location.endOffset - start };

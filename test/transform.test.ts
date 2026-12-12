@@ -72,6 +72,12 @@ test("引用符なしや文字参照の id は Atom で対応付ける", () => {
   }
 });
 
+test("引用符なしの値の先頭にある NBSP は値に含める", () => {
+  const html = `<b id=\n\u00a0x></b>`;
+  const [, , originalStart, originalLength] = transform(html).mappings[0];
+  assert.equal(html.slice(originalStart, originalStart + originalLength), "\u00a0x");
+});
+
 test("空の id は無視する", () => {
   assert.doesNotMatch(idLines(`<b id=""></b>`), /Tag</);
 });
