@@ -24,9 +24,21 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "happy-dom": "^21.0.4",
+    "typesafe-html": "link:.",
     "typescript": "7.1.1-rc"
   },
   "engines": {
     "node": ">=26"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "typescript": {
+    "contentMapper": {
+      "exec": [
+        "node",
+        "src/mapper/server.ts"
+      ]
+    }
   }
 }
