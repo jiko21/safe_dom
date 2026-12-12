@@ -2,9 +2,9 @@
   "name": "typesafe-html",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc"
   },
   "keywords": [],
   "author": "",
@@ -17,5 +17,16 @@
     }
   },
   "packageManager": "pnpm@12.29.0",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "parse5": "^8.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "happy-dom": "^21.0.4",
+    "typescript": "7.1.1-rc"
+  },
+  "engines": {
+    "node": ">=26"
+  }
 }
