@@ -1,19 +1,44 @@
 import { serve } from "./rpc.ts";
+import { type TransformOptions, transform } from "./transform.ts";
 
-// スパイク: どの HTML にも固定の Schema を返す
-serve((method) => {
+const INVALID_OPTION = 2001;
+
+type OpenProjectParams = { projectHandle: string; options?: Record<string, unknown> };
+type TransformParams = { projectHandle: string; content: string };
+
+const projects = new Map<string, TransformOptions>();
+
+function openProject({ projectHandle, options = {} }: OpenProjectParams) {
+  const optionDiagnostics = Object.entries(options).flatMap(([name, value]) => {
+    const messageText =
+      name !== "bunHtmlBundle"
+        ? `未知のオプションです: ${name}`
+        : typeof value !== "boolean"
+          ? "bunHtmlBundle は boolean で指定してください"
+          : undefined;
+    return messageText ? [{ path: [name], messageText, code: INVALID_OPTION }] : [];
+  });
+  projects.set(projectHandle, { bunHtmlBundle: options.bunHtmlBundle === true });
+  return { optionDiagnostics };
+}
+
+serve((method, params) => {
   switch (method) {
-    case "initialize":
+    case "initialize": {
+      const { positionEncodings } = params as { positionEncodings: string[] };
+      if (!positionEncodings.includes("utf-16")) throw new Error("utf-16 が必要です");
       return { positionEncoding: "utf-16", diagnosticSource: "typesafe-html" };
+    }
     case "openProject":
-      return {};
-    case "transform":
-      return {
-        text: `export interface Schema { ids: { "save-button": HTMLButtonElement } }\n`,
-        extension: ".ts",
-        mappings: [],
-      };
+      return openProject(params as OpenProjectParams);
+    case "transform": {
+      const { projectHandle, content } = params as TransformParams;
+      const options = projects.get(projectHandle);
+      if (!options) throw new Error(`開かれていないプロジェクトです: ${projectHandle}`);
+      return transform(content, options);
+    }
     case "closeProject":
+      projects.delete((params as { projectHandle: string }).projectHandle);
       return null;
     default:
       throw new Error(`未対応のメソッド: ${method}`);
