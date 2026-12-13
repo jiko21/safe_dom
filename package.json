@@ -4,7 +4,8 @@
   "description": "",
   "scripts": {
     "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc"
+    "typecheck": "tsc",
+    "lint": "oxlint --deny-warnings"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +25,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "happy-dom": "^21.0.4",
+    "oxlint": "^1.97.0",
     "typesafe-html": "link:.",
     "typescript": "7.1.1-rc"
   },

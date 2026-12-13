@@ -51,5 +51,6 @@ mapper のエントリに `"options": { "bunHtmlBundle": true }` を追加しま
 ```sh
 pnpm install
 pnpm test
+pnpm lint
 pnpm typecheck
 ```
