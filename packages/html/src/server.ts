@@ -27,7 +27,7 @@ serve((method, params) => {
     case "initialize": {
       const { positionEncodings } = params as { positionEncodings: string[] };
       if (!positionEncodings.includes("utf-16")) throw new Error("utf-16 が必要です");
-      return { positionEncoding: "utf-16", diagnosticSource: "typesafe-html" };
+      return { positionEncoding: "utf-16", diagnosticSource: "typesafe-dom" };
     }
     case "openProject":
       return openProject(params as OpenProjectParams);

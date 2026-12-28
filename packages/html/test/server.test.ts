@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const server = fileURLToPath(new URL("../src/mapper/server.ts", import.meta.url));
+const server = fileURLToPath(new URL("../src/server.ts", import.meta.url));
 
 /** リクエストをまとめて流し、レスポンスを順に返す */
 function call(...requests: [method: string, params: object][]) {
@@ -27,7 +27,7 @@ test("初期化から変換、終了まで応答する", () => {
     ["transform", { projectHandle: "p", content: `<b id="日本語"></b>` }],
     ["closeProject", { projectHandle: "p" }],
   );
-  assert.deepEqual(init.result, { positionEncoding: "utf-16", diagnosticSource: "typesafe-html" });
+  assert.deepEqual(init.result, { positionEncoding: "utf-16", diagnosticSource: "typesafe-dom" });
   assert.deepEqual(open.result, { optionDiagnostics: [] });
   assert.equal(transformed.result.extension, ".ts");
   assert.match(transformed.result.text, /"日本語": Tag<"b">/);

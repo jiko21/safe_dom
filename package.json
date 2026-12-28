@@ -1,14 +1,11 @@
 {
-  "name": "typesafe-html",
-  "version": "1.0.0",
-  "description": "",
+  "name": "typesafe-dom-monorepo",
+  "private": true,
   "scripts": {
-    "test": "node --test \"test/**/*.test.ts\"",
-    "typecheck": "tsc",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
     "lint": "oxlint --deny-warnings"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "devEngines": {
     "packageManager": {
@@ -19,29 +16,10 @@
   },
   "packageManager": "pnpm@12.29.0",
   "type": "module",
-  "dependencies": {
-    "parse5": "^8.1.1"
-  },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "happy-dom": "^21.0.4",
-    "oxlint": "^1.97.0",
-    "typesafe-html": "link:.",
-    "typescript": "7.1.1-rc"
+    "oxlint": "^1.97.0"
   },
   "engines": {
     "node": ">=26"
-  },
-  "exports": {
-    ".": "./src/index.ts",
-    "./package.json": "./package.json"
-  },
-  "typescript": {
-    "contentMapper": {
-      "exec": [
-        "node",
-        "src/mapper/server.ts"
-      ]
-    }
   }
 }
