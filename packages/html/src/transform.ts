@@ -1,3 +1,4 @@
+import { datasetKey, elementType, PREAMBLE } from "@typesafe-dom/core/codegen";
 import { type DefaultTreeAdapterTypes, html, parse } from "parse5";
 
 type Element = DefaultTreeAdapterTypes.Element;
@@ -19,11 +20,6 @@ export type TransformOptions = { bunHtmlBundle?: boolean };
 
 export const DUPLICATE_ID = 1001;
 
-const PREAMBLE = `type Tag<K> = K extends keyof HTMLElementTagNameMap ? HTMLElementTagNameMap[K] : HTMLElement;
-type Svg<K> = K extends keyof SVGElementTagNameMap ? SVGElementTagNameMap[K] : SVGElement;
-type MathMl<K> = K extends keyof MathMLElementTagNameMap ? MathMLElementTagNameMap[K] : MathMLElement;
-`;
-
 /** 文書順に要素を返す。template の中身は childNodes にないので含まれない */
 function* elements(root: Node): Generator<Element> {
   const stack: Node[] = [root];
@@ -32,18 +28,6 @@ function* elements(root: Node): Generator<Element> {
     if ("tagName" in node) yield node;
     if ("childNodes" in node) stack.push(...node.childNodes.toReversed());
   }
-}
-
-/** data-user-id → userId (HTML 仕様の dataset の変換規則) */
-const datasetKey = (attribute: string): string =>
-  attribute.slice("data-".length).replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
-
-function elementType(element: Element, keys: string[]): string {
-  const helper =
-    element.namespaceURI === html.NS.SVG ? "Svg" : element.namespaceURI === html.NS.MATHML ? "MathMl" : "Tag";
-  const base = `${helper}<${JSON.stringify(element.tagName)}>`;
-  if (keys.length === 0) return base;
-  return `${base} & { dataset: { ${keys.map((key) => `${JSON.stringify(key)}: string`).join("; ")} } }`;
 }
 
 /** 属性値 (引用符を含む) の範囲を返す */
@@ -65,7 +49,9 @@ export function transform(content: string, options: TransformOptions = {}) {
 
   for (const element of elements(parse(content, { sourceCodeLocationInfo: true }))) {
     const dataAttrs = element.attrs.filter(({ name }) => name.startsWith("data-"));
-    const type = elementType(element, dataAttrs.map(({ name }) => datasetKey(name)));
+    const namespace =
+      element.namespaceURI === html.NS.SVG ? "svg" : element.namespaceURI === html.NS.MATHML ? "mathml" : "html";
+    const type = elementType(element.tagName, namespace, dataAttrs.map(({ name }) => datasetKey(name)));
 
     for (const { name, value } of dataAttrs) {
       const key = datasetKey(name);

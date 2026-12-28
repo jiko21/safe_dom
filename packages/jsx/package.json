@@ -1,0 +1,27 @@
+{
+  "name": "@typesafe-dom/jsx",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc"
+  },
+  "license": "ISC",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@typesafe-dom/core": "workspace:*",
+    "entities": "^9.0.0",
+    "oxc-parser": "^0.164.0"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "7.1.1-rc"
+  }
+}
