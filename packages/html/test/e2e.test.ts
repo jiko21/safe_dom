@@ -14,7 +14,7 @@ function check(project: string) {
   return spawnSync(process.execPath, args, { cwd: root, encoding: "utf8" });
 }
 
-/** example を複製して HTML を書き換える。typesafe-html を解決できるようリポジトリ内に置く */
+/** example を複製して HTML を書き換える。typesafe-dom を解決できるようリポジトリ内に置く */
 function exampleWith(t: TestContext, edit: (html: string) => string) {
   const directory = mkdtempSync(join(root, "examples/tmp-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));

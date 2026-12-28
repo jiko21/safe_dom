@@ -1,4 +1,4 @@
-import { typed } from "typesafe-html";
+import { typed } from "@typesafe-dom/html";
 import type { Schema } from "./index.html";
 
 const dom = typed<Schema>();

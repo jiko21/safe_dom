@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["."],
+  "contentMappers": [{ "package": "@typesafe-dom/html", "extensions": [".html"] }]
+}

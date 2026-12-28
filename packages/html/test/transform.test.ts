@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { SpanMapKind, transform } from "../src/mapper/transform.ts";
+import { SpanMapKind, transform } from "../src/transform.ts";
 
 const idLines = (html: string) => {
   const { text } = transform(html);
