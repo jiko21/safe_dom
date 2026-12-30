@@ -4,6 +4,7 @@
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm build && pnpm -r test",
+    "coverage": "pnpm build && node scripts/coverage.ts",
     "typecheck": "pnpm build && pnpm -r typecheck",
     "lint": "oxlint --deny-warnings"
   },

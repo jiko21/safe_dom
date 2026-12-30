@@ -1,5 +1,7 @@
 # typesafe-dom
 
+[![coverage](https://raw.githubusercontent.com/jiko21/safe_dom/badges/coverage.svg)](https://github.com/jiko21/safe_dom/actions/workflows/ci.yml?query=branch%3Amain)
+
 Types for `id` and `data-*` attributes, generated from your markup.
 
 | Package | Description |
@@ -19,7 +21,11 @@ Requires Node.js 26 or later and pnpm.
 pnpm install
 pnpm test       # builds, then runs the tests
 pnpm typecheck  # builds, then type-checks
+pnpm coverage   # builds, runs the tests and writes coverage/
 pnpm lint       # type-aware; run after a build
 ```
 
 Packages import each other through their `dist` directories. Run `pnpm build` after changing a package that another one depends on.
+
+Coverage counts only the `src` files that tests load directly. Code reached through another package's `dist` is not counted.
+Each CI run attaches the HTML report as the `coverage-report.html` artifact.
