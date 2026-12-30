@@ -1,6 +1,9 @@
 /** Content-Length ヘッダで区切られた JSON-RPC 2.0 を stdio で処理する */
 export type Handler = (method: string, params: unknown) => unknown;
 
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 export function serve(handle: Handler): void {
   let buffer = Buffer.alloc(0);
 
@@ -20,13 +23,22 @@ export function serve(handle: Handler): void {
       if (Number.isNaN(length)) throw new Error("Missing Content-Length header");
       const start = headerEnd + 4;
       if (buffer.length < start + length) return;
-      const request = JSON.parse(buffer.toString("utf8", start, start + length));
+      const body = buffer.toString("utf8", start, start + length);
       buffer = buffer.subarray(start + length);
+      // id が読めないリクエストには null で返す (JSON-RPC 2.0)
+      let id: unknown = null;
+      let code = -32700;
       try {
-        send({ id: request.id, result: handle(request.method, request.params) });
+        const request: unknown = JSON.parse(body);
+        code = -32600;
+        if (!isRecord(request)) throw new Error("Invalid request");
+        id = request.id;
+        if (typeof request.method !== "string") throw new Error("Invalid request");
+        code = -32603;
+        send({ id, result: handle(request.method, request.params) });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        send({ id: request.id, error: { code: -32603, message } });
+        send({ id, error: { code, message } });
       }
     }
   });

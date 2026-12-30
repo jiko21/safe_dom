@@ -23,8 +23,7 @@ export const DUPLICATE_ID = 1001;
 /** 文書順に要素を返す。template の中身は childNodes にないので含まれない */
 function* elements(root: Node): Generator<Element> {
   const stack: Node[] = [root];
-  while (stack.length > 0) {
-    const node = stack.pop()!;
+  for (let node = stack.pop(); node; node = stack.pop()) {
     if ("tagName" in node) yield node;
     if ("childNodes" in node) stack.push(...node.childNodes.toReversed());
   }

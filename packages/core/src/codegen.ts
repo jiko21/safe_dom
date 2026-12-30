@@ -52,7 +52,7 @@ export function generateSchema(elements: CollectedElement[]): string {
         continue;
       }
       const key = datasetKey(name);
-      const entry = data.get(key) ?? { values: new Map(), dynamic: new Set<string>() };
+      const entry = data.get(key) ?? { values: new Map<string, Set<string>>(), dynamic: new Set<string>() };
       data.set(key, entry);
       if (values === undefined) entry.dynamic.add(type);
       else for (const value of values) add(entry.values, value, type);
