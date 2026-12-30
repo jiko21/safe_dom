@@ -8,7 +8,7 @@
     "typecheck": "pnpm build && pnpm -r typecheck",
     "lint": "oxlint --deny-warnings"
   },
-  "license": "ISC",
+  "license": "MIT",
   "devEngines": {
     "packageManager": {
       "name": "pnpm",

@@ -8,7 +8,7 @@
     "dataset",
     "type-safety"
   ],
-  "license": "ISC",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jiko21/safe_dom.git",
