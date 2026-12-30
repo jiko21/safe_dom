@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Window } from "happy-dom";
-import { typed } from "../src/index.ts";
+import { typed } from "./index.ts";
 
 type Schema = {
   ids: Record<string, Element>;
