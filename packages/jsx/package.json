@@ -1,24 +1,43 @@
 {
   "name": "@typesafe-dom/jsx",
-  "version": "1.0.0",
-  "description": "",
-  "scripts": {
-    "test": "node --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc"
-  },
+  "version": "0.1.0",
+  "description": "Collects id and data-* attributes from JSX",
+  "keywords": [
+    "typescript",
+    "dom",
+    "dataset",
+    "type-safety"
+  ],
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jiko21/safe_dom.git",
+    "directory": "packages/jsx"
+  },
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../../scripts/clean.ts && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@typesafe-dom/core": "workspace:*",
     "entities": "^9.0.0",
     "oxc-parser": "^0.164.0"
-  },
-  "engines": {
-    "node": ">=26"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -30,5 +49,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "7.1.1-rc"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

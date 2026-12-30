@@ -2,8 +2,9 @@
   "name": "typesafe-dom-monorepo",
   "private": true,
   "scripts": {
-    "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck",
+    "build": "pnpm -r build",
+    "test": "pnpm build && pnpm -r test",
+    "typecheck": "pnpm build && pnpm -r typecheck",
     "lint": "oxlint --deny-warnings"
   },
   "license": "ISC",

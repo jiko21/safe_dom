@@ -1,30 +1,52 @@
 {
   "name": "@typesafe-dom/vite",
-  "version": "1.0.0",
-  "description": "",
-  "scripts": {
-    "test": "node --test \"src/**/*.test.ts\"",
-    "typecheck": "tsc"
-  },
+  "version": "0.1.0",
+  "description": "Vite plugin that generates DOM types from JSX",
+  "keywords": [
+    "typescript",
+    "dom",
+    "dataset",
+    "type-safety"
+  ],
   "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jiko21/safe_dom.git",
+    "directory": "packages/vite"
+  },
   "type": "module",
   "exports": {
-    ".": "./src/index.ts",
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
     "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../../scripts/clean.ts && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc"
   },
   "dependencies": {
     "@typesafe-dom/core": "workspace:*",
     "@typesafe-dom/jsx": "workspace:*"
   },
-  "engines": {
-    "node": ">=26"
+  "peerDependencies": {
+    "vite": "^8.0.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "7.1.1-rc",
     "vite": "^8.4.6"
   },
-  "peerDependencies": {
-    "vite": "^8.0.0"
+  "engines": {
+    "node": ">=26"
   }
 }

@@ -1,15 +1,39 @@
 {
   "name": "@typesafe-dom/html",
-  "version": "1.0.0",
-  "description": "",
+  "version": "0.1.0",
+  "description": "TypeScript content mapper that types id and data-* attributes from static HTML",
+  "keywords": [
+    "typescript",
+    "dom",
+    "dataset",
+    "type-safety"
+  ],
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jiko21/safe_dom.git",
+    "directory": "packages/html"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
+    "build": "node ../../scripts/clean.ts && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
   "dependencies": {
     "@typesafe-dom/core": "workspace:*",
     "parse5": "^8.1.1"
@@ -22,16 +46,15 @@
   "engines": {
     "node": ">=26"
   },
-  "exports": {
-    ".": "./src/index.ts",
-    "./package.json": "./package.json"
-  },
   "typescript": {
     "contentMapper": {
       "exec": [
         "node",
-        "src/server.ts"
+        "dist/server.js"
       ]
     }
+  },
+  "peerDependencies": {
+    "typescript": "^7.1.0-rc"
   }
 }
