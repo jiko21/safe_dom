@@ -1,0 +1,77 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # 依存パッケージのコードを実行するジョブには、公開の権限 (id-token) を渡さない
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check that the tag is on main and matches every version
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || { echo "The tag is not on main"; exit 1; }
+          for file in packages/*/package.json; do
+            version="$(jq -r .version "$file")"
+            [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "$file is $version, but the tag is $GITHUB_REF_NAME"; exit 1; }
+          done
+      - uses: pnpm/action-setup@v6.1.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      # pnpm pack が workspace:* を実際のバージョンに置き換える
+      - run: pnpm -r pack --pack-destination "$RUNNER_TEMP/tarballs"
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: tarballs
+          path: ${{ runner.temp }}/tarballs/*.tgz
+          if-no-files-found: error
+
+  # checkout も依存のインストールもせず、tarball をステージするだけ
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: tarballs
+          path: tarballs
+      - name: Stage the packages
+        run: |
+          # 依存される側から順にステージする
+          for name in core jsx html vite; do
+            tarball="./tarballs/typesafe-dom-$name-${GITHUB_REF_NAME#v}.tgz"
+            # 途中で失敗した run をやり直せるように、ステージ済みと公開済みは飛ばす
+            if ! output="$(npm stage publish "$tarball" --access public 2>&1)"; then
+              echo "$output"
+              echo "$output" | grep -q 'previously \(staged\|published\)' || exit 1
+            else
+              echo "$output"
+            fi
+          done
