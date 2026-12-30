@@ -20,7 +20,7 @@ function call(...requests: [method: string, params: object][]) {
     .map((body) => JSON.parse(body));
 }
 
-test("初期化から変換、終了まで応答する", () => {
+test("responds to initialization, transformation, and shutdown requests", () => {
   const [init, open, transformed, close] = call(
     ["initialize", { positionEncodings: ["utf-8", "utf-16"] }],
     ["openProject", { projectHandle: "p", options: { bunHtmlBundle: true } }],
@@ -35,7 +35,7 @@ test("初期化から変換、終了まで応答する", () => {
   assert.equal(close.result, null);
 });
 
-test("不正なオプションは optionDiagnostics で返す", () => {
+test("returns diagnostics for invalid options in optionDiagnostics", () => {
   const [open] = call(["openProject", { projectHandle: "p", options: { bunHtmlBundle: 1, typo: true } }]);
   assert.deepEqual(
     open.result.optionDiagnostics.map((d: { path: string[] }) => d.path),
@@ -43,7 +43,7 @@ test("不正なオプションは optionDiagnostics で返す", () => {
   );
 });
 
-test("未対応のメソッドや未オープンのプロジェクトはエラーを返す", () => {
+test("returns an error for an unsupported method or a project that is not open", () => {
   const responses = call(["nope", {}], ["transform", { projectHandle: "x", content: "" }]);
   assert.deepEqual(
     responses.map((r) => r.error.code),

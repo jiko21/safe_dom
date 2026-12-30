@@ -7,39 +7,39 @@ const idLines = (html: string) => {
   return text.slice(text.indexOf("ids: {"), text.indexOf("data: {"));
 };
 
-test("id を持つ要素のタグから型を作る", () => {
+test("builds types from the tags of elements with an id", () => {
   assert.match(idLines(`<button id="save">x</button>`), /"save": Tag<"button">;/);
 });
 
-test("SVG と MathML は別の対応表を使う", () => {
+test("uses separate tag maps for SVG and MathML", () => {
   const ids = idLines(`<svg id="s"><linearGradient id="g"/></svg><math id="m"></math>`);
   assert.match(ids, /"s": Svg<"svg">;/);
   assert.match(ids, /"g": Svg<"linearGradient">;/);
   assert.match(ids, /"m": MathMl<"math">;/);
 });
 
-test("カスタム要素はタグ名をそのまま渡す", () => {
+test("passes custom element tag names through unchanged", () => {
   assert.match(idLines(`<my-el id="c"></my-el>`), /"c": Tag<"my-el">;/);
 });
 
-test("template の中身は含めない", () => {
+test("excludes the contents of template elements", () => {
   const { text } = transform(`<template id="t"><p id="inner" data-a="1"></p></template>`);
   assert.match(text, /"t": Tag<"template">/);
   assert.doesNotMatch(text, /inner|"a"/);
 });
 
-test("data 属性は dataset のキー名にする", () => {
+test("converts data attribute names to dataset keys", () => {
   const { text } = transform(`<a id="x" data-user-id="1" data-a-1="2"></a>`);
   assert.match(text, /"x": Tag<"a"> & \{ dataset: \{ "userId": string; "a-1": string \} \};/);
 });
 
-test("data の値ごとに要素型の union を作る", () => {
+test("builds a union of element types for each data value", () => {
   const { text } = transform(`<a data-k="v"></a><p data-k="v"></p><p data-k="w"></p>`);
   assert.match(text, /"v": \(Tag<"a"> & [^|]+\) \| \(Tag<"p"> & [^|]+\);/);
   assert.match(text, /"w": \(Tag<"p"> & [^|]+\);/);
 });
 
-test("id の重複は2つ目の位置に diagnostics を出し、型は最初の要素にする", () => {
+test("reports a duplicate id at the second occurrence and uses the first element's type", () => {
   const html = `<a id="x"></a>\r\n<p id="x"></p>`;
   const { text, diagnostics } = transform(html);
   assert.equal(diagnostics.length, 1);
@@ -50,7 +50,7 @@ test("id の重複は2つ目の位置に diagnostics を出し、型は最初の
   assert.doesNotMatch(text, /"x": Tag<"p">/);
 });
 
-test("二重引用符の id は Verbatim で対応付ける", () => {
+test("maps a double-quoted id as Verbatim", () => {
   const html = `<p>日本語</p>\r\n<b id="ok"></b>`;
   const { text, mappings } = transform(html);
   assert.equal(mappings.length, 1);
@@ -60,7 +60,7 @@ test("二重引用符の id は Verbatim で対応付ける", () => {
   assert.equal(html.slice(originalStart, originalStart + originalLength), `"ok"`);
 });
 
-test("引用符なしや文字参照の id は Atom で対応付ける", () => {
+test("maps an unquoted id or one with a character reference as Atom", () => {
   for (const [html, raw] of [
     [`<b id=plain></b>`, "plain"],
     [`<b id='single'></b>`, "'single'"],
@@ -72,17 +72,17 @@ test("引用符なしや文字参照の id は Atom で対応付ける", () => {
   }
 });
 
-test("引用符なしの値の先頭にある NBSP は値に含める", () => {
+test("keeps a leading NBSP in an unquoted value", () => {
   const html = `<b id=\n\u00a0x></b>`;
   const [, , originalStart, originalLength] = transform(html).mappings[0];
   assert.equal(html.slice(originalStart, originalStart + originalLength), "\u00a0x");
 });
 
-test("空の id は無視する", () => {
+test("ignores an empty id", () => {
   assert.doesNotMatch(idLines(`<b id=""></b>`), /Tag</);
 });
 
-test("default export は指定したときだけ出す", () => {
+test("emits a default export only when requested", () => {
   assert.doesNotMatch(transform("").text, /export default/);
   assert.match(transform("", { bunHtmlBundle: true }).text, /import\("bun"\)\.HTMLBundle/);
 });

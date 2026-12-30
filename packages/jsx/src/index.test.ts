@@ -6,7 +6,7 @@ import { collect } from "./index.ts";
 const values = (code: string) =>
   collect("a.tsx", code).flatMap(({ attributes }) => attributes.map(({ name, values }) => [name, values]));
 
-test("静的な値と動的な値を区別する", () => {
+test("distinguishes static values from dynamic values", () => {
   const code = `<div data-a="x" data-b={"y" satisfies T} data-c={1} data-d data-e={item.id} data-f={\`z\`} />`;
   assert.deepEqual(values(code), [
     ["data-a", ["x"]],
@@ -18,16 +18,16 @@ test("静的な値と動的な値を区別する", () => {
   ]);
 });
 
-test("出力されない属性、コンポーネント、spread は拾わない", () => {
+test("ignores omitted attributes, components and spreads", () => {
   const code = `<><div data-a={null} data-b={undefined} {...props} /><Card data-c="x" /><motion.div data-d="x" /></>`;
   assert.deepEqual(values(code), []);
 });
 
-test("文字参照を復元する", () => {
+test("decodes character references", () => {
   assert.deepEqual(values(`<a data-x="a&amp;b" />`), [["data-x", ["a&b"]]]);
 });
 
-test("式の中の JSX と SVG の名前空間を扱う", () => {
+test("handles JSX inside expressions and the SVG namespace", () => {
   const code = `const A = () => <ul>{list.map((x) => <li data-row={x} />)}<svg><a id="s"/><foreignObject><a id="h"/></foreignObject></svg></ul>;`;
   assert.deepEqual(
     collect("a.tsx", code).map(({ tagName, namespace }) => [tagName, namespace]),
@@ -35,16 +35,16 @@ test("式の中の JSX と SVG の名前空間を扱う", () => {
   );
 });
 
-test("構文エラーは throw する", () => {
+test("throws on a syntax error", () => {
   assert.throws(() => collect("a.tsx", "<div"), /a\.tsx/);
 });
 
-test("動的な値がある名前は任意の文字列を受ける", () => {
+test("accepts any string for a name that has a dynamic value", () => {
   const schema = generateSchema(collect("a.tsx", `<><a data-x="s" /><button data-x={v} /></>`));
   assert.match(schema, /"x": Record<string, \(Tag<"button">.*\| \(Tag<"a">/);
 });
 
-test("分岐がすべて静的な三項演算子は、値を列挙する", () => {
+test("lists the values of a ternary whose branches are all static", () => {
   const code = `<div data-a={x ? "open" : "closed"} data-b={x ? "on" : undefined} data-c={x ? "a" : y ? "b" : "c"} data-d={x ? "a" : y} />`;
   assert.deepEqual(values(code), [
     ["data-a", ["open", "closed"]],
