@@ -1,13 +1,13 @@
-# content mapper の確認結果 (typescript@7.1.1-rc)
+# Content mapper findings (typescript@7.1.1-rc)
 
-| 確認項目 | 結果 |
+| Question | Result |
 |---|---|
-| `.html` を拡張子に登録できるか | できる |
-| JSON-RPC の形式 | stdio、`Content-Length` ヘッダ区切り。メソッドは `initialize` / `openProject` / `transform` / `closeProject` |
-| 同一パッケージの `examples/` から解決できるか | 自己参照では解決できない (TS18075)。`link:.` 依存で解決できる |
-| `declare module "*.html"` より mapper が優先されるか | 優先される |
+| Can `.html` be registered as an extension? | Yes |
+| What is the JSON-RPC format? | stdio with `Content-Length` headers. The methods are `initialize`, `openProject`, `transform` and `closeProject` |
+| Can `examples/` in the same package resolve the mapper? | Not through self-reference (TS18075). A `link:.` dependency works |
+| Does the mapper take precedence over `declare module "*.html"`? | Yes |
 
-- 仕様の正は `packages/html/node_modules/typescript/schemas/contentmapper.schema.json`
-- `exec` の相対パスは mapper パッケージのディレクトリが基準
-- `--runExternalCode` がないと TS18068 になる
-- 通信内容は `TS_CONTENT_MAPPER_DEBUG=1` で確認できる
+- The source of truth for the protocol is `packages/html/node_modules/typescript/schemas/contentmapper.schema.json`
+- A relative path in `exec` is resolved from the mapper package's directory
+- Without `--runExternalCode`, `tsc` reports TS18068
+- Set `TS_CONTENT_MAPPER_DEBUG=1` to see the messages
