@@ -1,4 +1,4 @@
-# Content mapper findings (typescript@7.1.1-rc)
+# Content mapper findings (typescript@7.1.2)
 
 | Question | Result |
 |---|---|
