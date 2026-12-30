@@ -19,6 +19,11 @@ Refer to `data-*` attributes by their `dataset` key (`data-user-id` is `userId`)
 
 ## Setup
 
+```sh
+pnpm add @typesafe-dom/html
+pnpm add -D typescript@^7.1.2
+```
+
 `tsconfig.json`:
 
 ```json

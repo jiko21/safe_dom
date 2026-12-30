@@ -19,6 +19,11 @@ dom.getByData("action", "save");
 
 Install `@typesafe-dom/core` as a dependency and `@typesafe-dom/vite` as a dev dependency.
 
+```sh
+pnpm add @typesafe-dom/core
+pnpm add -D @typesafe-dom/vite
+```
+
 The file is generated on `vite build`, when the dev server starts, and when a source file changes.
 Commit it so that CI can run `tsc` on its own.
 

@@ -1,6 +1,10 @@
 # @typesafe-dom/core
 
-Typed DOM accessors. The `Schema` type comes from [@typesafe-dom/html](../html/README.md) or [@typesafe-dom/vite](../vite/README.md), or you can write it by hand.
+Typed DOM accessors. The `Schema` type comes from [@typesafe-dom/html](https://github.com/jiko21/safe_dom/tree/main/packages/html#readme) or [@typesafe-dom/vite](https://github.com/jiko21/safe_dom/tree/main/packages/vite#readme), or you can write it by hand.
+
+```sh
+pnpm add @typesafe-dom/core
+```
 
 ```ts
 import { typed } from "@typesafe-dom/core";

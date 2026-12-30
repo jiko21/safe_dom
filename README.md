@@ -11,7 +11,29 @@ Types for `id` and `data-*` attributes, generated from your markup.
 | [@typesafe-dom/jsx](packages/jsx/README.md) | Collects `id` and `data-*` from JSX |
 | [@typesafe-dom/vite](packages/vite/README.md) | Vite plugin that generates types from JSX |
 
-The packages are not published to npm yet.
+## Install
+
+React with Vite ([setup](packages/vite/README.md)):
+
+```sh
+pnpm add @typesafe-dom/core
+pnpm add -D @typesafe-dom/vite
+```
+
+Static HTML ([setup](packages/html/README.md)):
+
+```sh
+pnpm add @typesafe-dom/html
+pnpm add -D typescript@^7.1.2
+```
+
+Only the accessors, with a hand-written `Schema`:
+
+```sh
+pnpm add @typesafe-dom/core
+```
+
+The `html`, `jsx` and `vite` packages require Node.js 26 or later.
 
 ## Development
 
