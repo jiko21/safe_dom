@@ -20,6 +20,8 @@ jobs:
     outputs:
       summary: ${{ steps.coverage.outputs.summary }}
       badge: ${{ steps.coverage.outputs.badge }}
+      json: ${{ steps.coverage.outputs.json }}
+      report-url: ${{ steps.report.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -34,8 +36,20 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      # main の結果がまだないときは、比較せずに続ける
+      - name: Fetch the coverage of main
+        if: github.event_name == 'pull_request'
+        run: curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/badges/coverage.json" -o "$RUNNER_TEMP/base.json" || true
       - run: pnpm coverage
         id: coverage
+        env:
+          COVERAGE_BASE: ${{ runner.temp }}/base.json
+      # zip にしないので、artifact の URL から HTML をそのまま開ける
+      - uses: actions/upload-artifact@v7.0.2
+        id: report
+        with:
+          path: coverage/coverage-report.html
+          archive: false
 
   # 書き込み権限を持つジョブは、checkout も依存パッケージの実行もしない
   coverage-comment:
@@ -52,9 +66,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SUMMARY: ${{ needs.test.outputs.summary }}
           PR: ${{ github.event.pull_request.number }}
+          REPORT_URL: ${{ needs.test.outputs.report-url }}
         run: |
           marker='<!-- coverage-report -->'
-          body="$(printf '%s\n%s' "$marker" "$SUMMARY")"
+          body="$(printf '%s\n%s\n\n[Full HTML report](%s)' "$marker" "$SUMMARY" "$REPORT_URL")"
           id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
             --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)"
           if [ -n "$id" ]; then
@@ -71,15 +86,17 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Publish the badge to the badges branch
+      - name: Publish the badge and the numbers to the badges branch
         env:
           GH_TOKEN: ${{ github.token }}
           BADGE: ${{ needs.test.outputs.badge }}
+          JSON: ${{ needs.test.outputs.json }}
         run: |
           git init -q -b badges badges
           cd badges
           printf '%s\n' "$BADGE" > coverage.svg
-          git add coverage.svg
+          printf '%s\n' "$JSON" > coverage.json
+          git add coverage.svg coverage.json
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'coverage badge'
           # badges ブランチは生成物だけなので、毎回上書きする
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" badges
