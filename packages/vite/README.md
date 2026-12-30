@@ -31,6 +31,7 @@ Commit it so that CI can run `tsc` on its own.
 
 - Only attributes written directly on HTML, SVG and MathML tags are collected. The plugin does not trace attributes passed to components or spread via `{...props}`
 - Literals, and ternaries whose branches are all literals, become literal types
+- A `data-*` attribute that a branch omits with `undefined` or `null` is optional in `dataset`. A dynamic value such as `data-x={user.name}` is typed as `string`, even though it can be `undefined` at runtime
 - If a `data-*` attribute has a value that cannot be determined statically, any string is accepted and no value completions are available
 - An `id` that is only known at runtime does not appear in the types
 - The types describe what the source says. They do not guarantee that an element is rendered

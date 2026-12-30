@@ -10,6 +10,31 @@ test("treats an element written as an attribute value as dynamic", () => {
   assert.deepEqual(values("<div data-a=<i /> />"), [["data-a", undefined]]);
 });
 
+test("does not collect a boolean id, which React does not render", () => {
+  assert.deepEqual(values(`<div id={false} />`), []);
+  assert.deepEqual(values(`<div id={true} />`), []);
+  assert.deepEqual(values(`<div id />`), []);
+  assert.deepEqual(values(`<div id={c ? "a" : false} data-a={false} />`), [
+    ["id", ["a"]],
+    ["data-a", ["false"]],
+  ]);
+});
+
+test("marks an attribute that some branch omits as optional", () => {
+  const optional = (code: string) =>
+    collect("a.tsx", code).flatMap(({ attributes }) => attributes.map((a) => [a.name, a.values, a.optional]));
+  assert.deepEqual(optional(`<div data-a={c ? 1 : undefined} data-b={c ? x : null} data-c={c ? 1 : 2} />`), [
+    ["data-a", ["1"], true],
+    ["data-b", undefined, true],
+    ["data-c", ["1", "2"], undefined],
+  ]);
+});
+
+test("types the dataset key of an omittable attribute as optional", () => {
+  const schema = generateSchema(collect("a.tsx", `<div id="a" data-x={c ? 1 : undefined} data-y="2" />`));
+  assert.match(schema, /dataset: \{ "x"\?: string; "y": string \}/);
+});
+
 test("distinguishes static values from dynamic values", () => {
   const code = `<div data-a="x" data-b={"y" satisfies T} data-c={1} data-d data-e={item.id} data-f={\`z\`} />`;
   assert.deepEqual(values(code), [

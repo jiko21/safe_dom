@@ -11,18 +11,24 @@ type MathMl<K> = K extends keyof MathMLElementTagNameMap ? MathMLElementTagNameM
 export const datasetKey = (attribute: string): string =>
   attribute.slice("data-".length).replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
 
-export function elementType(tagName: string, namespace: Namespace, datasetKeys: string[]): string {
+export function elementType(
+  tagName: string,
+  namespace: Namespace,
+  datasetKeys: string[],
+  optionalKeys: ReadonlySet<string> = new Set(),
+): string {
   const helper = { html: "Tag", svg: "Svg", mathml: "MathMl" }[namespace];
   const base = `${helper}<${JSON.stringify(tagName)}>`;
   if (datasetKeys.length === 0) return base;
-  return `${base} & { dataset: { ${datasetKeys.map((key) => `${JSON.stringify(key)}: string`).join("; ")} } }`;
+  return `${base} & { dataset: { ${datasetKeys.map((key) => `${JSON.stringify(key)}${optionalKeys.has(key) ? "?" : ""}: string`).join("; ")} } }`;
 }
 
 export type CollectedElement = {
   tagName: string;
   namespace: Namespace;
   /** `id` と `data-*`。values は取り得る値の一覧で、undefined なら実行時に決まる */
-  attributes: { name: string; values: string[] | undefined }[];
+  /** optional は、属性が出力されない場合があることを表す */
+  attributes: { name: string; values: string[] | undefined; optional?: boolean }[];
 };
 
 const union = (types: Set<string>): string => [...types].map((type) => `(${type})`).join(" | ");
@@ -42,8 +48,10 @@ export function generateSchema(elements: CollectedElement[]): string {
   const data = new Map<string, { values: Map<string, Set<string>>; dynamic: Set<string> }>();
 
   for (const { tagName, namespace, attributes } of elements) {
-    const keys = attributes.filter(({ name }) => name.startsWith("data-")).map(({ name }) => datasetKey(name));
-    const type = elementType(tagName, namespace, keys);
+    const dataAttributes = attributes.filter(({ name }) => name.startsWith("data-"));
+    const keys = dataAttributes.map(({ name }) => datasetKey(name));
+    const optional = dataAttributes.filter((attribute) => attribute.optional).map(({ name }) => datasetKey(name));
+    const type = elementType(tagName, namespace, keys, new Set(optional));
 
     for (const { name, values } of attributes) {
       if (name === "id") {
