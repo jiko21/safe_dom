@@ -1,26 +1,46 @@
 {
   "name": "@typesafe-dom/core",
-  "version": "1.0.0",
-  "description": "",
+  "version": "0.1.0",
+  "description": "Typed DOM accessors generated from your markup",
+  "keywords": [
+    "typescript",
+    "dom",
+    "dataset",
+    "type-safety"
+  ],
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jiko21/safe_dom.git",
+    "directory": "packages/core"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./codegen": {
+      "types": "./dist/codegen.d.ts",
+      "default": "./dist/codegen.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
+    "build": "node ../../scripts/clean.ts && tsc -p tsconfig.build.json",
+    "prepack": "pnpm build",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
   "devDependencies": {
     "@types/node": "^26.6.12",
     "happy-dom": "^21.0.4",
     "typescript": "7.1.1-rc"
-  },
-  "engines": {
-    "node": ">=26"
-  },
-  "exports": {
-    ".": "./src/index.ts",
-    "./codegen": "./src/codegen.ts",
-    "./package.json": "./package.json"
   }
 }
