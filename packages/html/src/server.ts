@@ -12,9 +12,9 @@ function openProject({ projectHandle, options = {} }: OpenProjectParams) {
   const optionDiagnostics = Object.entries(options).flatMap(([name, value]) => {
     const messageText =
       name !== "bunHtmlBundle"
-        ? `未知のオプションです: ${name}`
+        ? `Unknown option: ${name}`
         : typeof value !== "boolean"
-          ? "bunHtmlBundle は boolean で指定してください"
+          ? "bunHtmlBundle must be a boolean"
           : undefined;
     return messageText ? [{ path: [name], messageText, code: INVALID_OPTION }] : [];
   });
@@ -26,7 +26,7 @@ serve((method, params) => {
   switch (method) {
     case "initialize": {
       const { positionEncodings } = params as { positionEncodings: string[] };
-      if (!positionEncodings.includes("utf-16")) throw new Error("utf-16 が必要です");
+      if (!positionEncodings.includes("utf-16")) throw new Error("UTF-16 position encoding is required");
       return { positionEncoding: "utf-16", diagnosticSource: "typesafe-dom" };
     }
     case "openProject":
@@ -34,13 +34,13 @@ serve((method, params) => {
     case "transform": {
       const { projectHandle, content } = params as TransformParams;
       const options = projects.get(projectHandle);
-      if (!options) throw new Error(`開かれていないプロジェクトです: ${projectHandle}`);
+      if (!options) throw new Error(`Project is not open: ${projectHandle}`);
       return transform(content, options);
     }
     case "closeProject":
       projects.delete((params as { projectHandle: string }).projectHandle);
       return null;
     default:
-      throw new Error(`未対応のメソッド: ${method}`);
+      throw new Error(`Unsupported method: ${method}`);
   }
 });

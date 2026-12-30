@@ -68,7 +68,7 @@ export function transform(content: string, options: TransformOptions = {}) {
       ids.set(id, { type, range });
     } else if (range && range.start !== first.range?.start) {
       // 開始位置が同じものは、パーサーが整形要素を複製した結果なので報告しない
-      diagnostics.push({ ...range, messageText: `id "${id}" が重複しています`, code: DUPLICATE_ID });
+      diagnostics.push({ ...range, messageText: `Duplicate id "${id}"`, code: DUPLICATE_ID });
     }
   }
 

@@ -17,7 +17,7 @@ export function serve(handle: Handler): void {
       if (headerEnd === -1) return;
       const header = buffer.subarray(0, headerEnd).toString("ascii");
       const length = Number(/^Content-Length:\s*(\d+)\s*$/im.exec(header)?.[1]);
-      if (Number.isNaN(length)) throw new Error("Content-Length がありません");
+      if (Number.isNaN(length)) throw new Error("Missing Content-Length header");
       const start = headerEnd + 4;
       if (buffer.length < start + length) return;
       const request = JSON.parse(buffer.toString("utf8", start, start + length));
