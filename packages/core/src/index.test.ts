@@ -14,7 +14,7 @@ function setup(body: string) {
   return document as unknown as Document;
 }
 
-test("id と data 属性で要素を取得する", () => {
+test("gets elements by id and data attributes", () => {
   const root = setup(`<b id="a" data-user-id="1"></b><i data-user-id="2"></i>`);
   const dom = typed<Schema>({ root });
   assert.equal(dom.getElementById("a").tagName, "B");
@@ -23,14 +23,14 @@ test("id と data 属性で要素を取得する", () => {
   assert.equal(dom.getAllByData("userId", "1").length, 1);
 });
 
-test("要素がなければ throw する (一覧は空配列)", () => {
+test("throws when a single-element lookup fails and returns an empty array when a list lookup finds no matches", () => {
   const dom = typed<Schema>({ root: setup("") });
   assert.throws(() => dom.getElementById("a"), /#a/);
   assert.throws(() => dom.getByData("k", "v"), /data-k/);
   assert.deepEqual(dom.getAllByData("k"), []);
 });
 
-test("要素を root にすると配下だけを探し、記号を含む値も扱える", () => {
+test("searches only within a root element and handles values containing symbols", () => {
   const document = setup(`<b id="out"></b><div><b id='q"\\' data-k='"]'></b></div>`);
   const dom = typed<Schema>({ root: document.querySelector("div")! });
   assert.equal(dom.getElementById('q"\\').tagName, "B");
@@ -38,7 +38,7 @@ test("要素を root にすると配下だけを探し、記号を含む値も�
   assert.throws(() => dom.getElementById("out"));
 });
 
-test("root を省略すると document を使う", () => {
+test("uses document when root is omitted", () => {
   const document = setup(`<b id="a"></b>`);
   Object.assign(globalThis, { document });
   try {

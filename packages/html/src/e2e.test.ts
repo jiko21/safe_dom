@@ -24,12 +24,12 @@ function exampleWith(t: TestContext, edit: (html: string) => string) {
   return directory;
 }
 
-test("example は型チェックを通る", () => {
+test("the example type-checks", () => {
   const { status, stdout } = check(example);
   assert.equal(status, 0, stdout);
 });
 
-test("HTML のタグを変えると型エラーになる", (t) => {
+test("changing a tag in the HTML causes a type error", (t) => {
   const project = exampleWith(t, (html) =>
     html.replace(`<button id="save-button"`, `<a id="save-button"`).replace("</button>", "</a>"),
   );
@@ -38,7 +38,7 @@ test("HTML のタグを変えると型エラーになる", (t) => {
   assert.match(stdout, /main\.ts\(\d+,\d+\): error TS\d+: .*HTMLAnchorElement/);
 });
 
-test("id の重複は HTML の位置に報告される", (t) => {
+test("a duplicate id is reported at its position in the HTML", (t) => {
   const project = exampleWith(t, (html) => html.replace(`id="help-link"`, `id="name"`));
   const { status, stdout } = check(project);
   assert.notEqual(status, 0);
