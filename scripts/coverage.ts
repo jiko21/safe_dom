@@ -48,7 +48,12 @@ const files: File[] = readFileSync(`${out}/lcov.info`, "utf8")
       hit: Number(fields(`${prefix}H`)[0]),
       found: Number(fields(`${prefix}F`)[0]),
     });
-    const hits = new Map(fields("DA").map((value) => value.split(",").map(Number) as [number, number]));
+    const hits = new Map(
+      fields("DA").map((value): [number, number] => {
+        const [line = 0, times = 0] = value.split(",").map(Number);
+        return [line, times];
+      }),
+    );
     const partial = new Set(
       fields("BRDA")
         .map((value) => value.split(","))
@@ -72,9 +77,26 @@ const ratio = ({ hit, found }: Count) => (found === 0 ? 100 : (hit / found) * 10
 const percent = (count: Count) => `${ratio(count).toFixed(2)}%`;
 const mark = (count: Count) => (ratio(count) >= 90 ? "🟢" : ratio(count) >= 75 ? "🟡" : "🔴");
 
-const basePath = process.env.COVERAGE_BASE;
-const base: Totals | undefined =
-  basePath && existsSync(basePath) ? (JSON.parse(readFileSync(basePath, "utf8")) as Totals) : undefined;
+const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
+const isCount = (value: unknown): value is Count =>
+  isObject(value) && "hit" in value && typeof value.hit === "number" && "found" in value && typeof value.found === "number";
+const isCounts = (value: unknown): value is Counts =>
+  isObject(value) && kinds.every((key) => key in value) && Object.values(value).every(isCount);
+const isTotals = (value: unknown): value is Totals =>
+  isObject(value) &&
+  "total" in value &&
+  isCounts(value.total) &&
+  "files" in value &&
+  isObject(value.files) &&
+  Object.values(value.files).every(isCounts);
+
+/** The coverage to compare against. Undefined when it is missing or has another shape */
+function readBase(path: string | undefined): Totals | undefined {
+  if (!path || !existsSync(path)) return undefined;
+  const value: unknown = JSON.parse(readFileSync(path, "utf8"));
+  return isTotals(value) ? value : undefined;
+}
+const base = readBase(process.env.COVERAGE_BASE);
 
 /** Change from the base, such as " (+1.20)". Empty when there is nothing to compare or no change */
 const delta = (count: Count, before: Count | undefined) => {

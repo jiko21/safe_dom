@@ -11,6 +11,8 @@ type Schema = {
 function setup(body: string) {
   const { document } = new Window();
   document.body.innerHTML = body;
+  // happy-dom の型は lib.dom の型と一致しない
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return document as unknown as Document;
 }
 
@@ -32,7 +34,9 @@ test("throws when a single-element lookup fails and returns an empty array when 
 
 test("searches only within a root element and handles values containing symbols", () => {
   const document = setup(`<b id="out"></b><div><b id='q"\\' data-k='"]'></b></div>`);
-  const dom = typed<Schema>({ root: document.querySelector("div")! });
+  const root = document.querySelector("div");
+  assert.ok(root);
+  const dom = typed<Schema>({ root });
   assert.equal(dom.getElementById('q"\\').tagName, "B");
   assert.equal(dom.getByData("k", '"]').tagName, "B");
   assert.throws(() => dom.getElementById("out"));

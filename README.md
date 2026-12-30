@@ -22,7 +22,7 @@ pnpm install
 pnpm test       # builds, then runs the tests
 pnpm typecheck  # builds, then type-checks
 pnpm coverage   # builds, runs the tests and writes coverage/
-pnpm lint
+pnpm lint       # type-aware; run after a build
 ```
 
 Packages import each other through their `dist` directories. Run `pnpm build` after changing a package that another one depends on.
