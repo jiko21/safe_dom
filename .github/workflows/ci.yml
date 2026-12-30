@@ -17,6 +17,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      summary: ${{ steps.coverage.outputs.summary }}
+      badge: ${{ steps.coverage.outputs.badge }}
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -31,3 +34,52 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm coverage
+        id: coverage
+
+  # 書き込み権限を持つジョブは、checkout も依存パッケージの実行もしない
+  coverage-comment:
+    needs: test
+    # fork からの PR は token が read only なので、コメントしない
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Create or update the coverage comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUMMARY: ${{ needs.test.outputs.summary }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- coverage-report -->'
+          body="$(printf '%s\n%s' "$marker" "$SUMMARY")"
+          id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id" | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" > /dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
+
+  coverage-badge:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the badge to the badges branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BADGE: ${{ needs.test.outputs.badge }}
+        run: |
+          git init -q -b badges badges
+          cd badges
+          printf '%s\n' "$BADGE" > coverage.svg
+          git add coverage.svg
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'coverage badge'
+          # badges ブランチは生成物だけなので、毎回上書きする
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" badges
