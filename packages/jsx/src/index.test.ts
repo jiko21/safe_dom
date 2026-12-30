@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { generateSchema } from "@typesafe-dom/core/codegen";
-import { collect } from "../src/index.ts";
+import { collect } from "./index.ts";
 
 const values = (code: string) =>
   collect("a.tsx", code).flatMap(({ attributes }) => attributes.map(({ name, values }) => [name, values]));

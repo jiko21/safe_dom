@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const server = fileURLToPath(new URL("../src/server.ts", import.meta.url));
+const server = fileURLToPath(new URL("./server.ts", import.meta.url));
 
 /** リクエストをまとめて流し、レスポンスを順に返す */
 function call(...requests: [method: string, params: object][]) {
