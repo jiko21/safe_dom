@@ -28,6 +28,7 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
       - run: pnpm typecheck
+      # 型情報を使う lint は、他パッケージの dist の型を読むのでビルドの後に実行する
+      - run: pnpm lint
       - run: pnpm test

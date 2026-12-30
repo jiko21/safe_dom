@@ -10,7 +10,7 @@ import { collect } from "./index.ts";
 // React が出力した属性は、すべて収集結果に含まれることを確かめる。
 // {...props} とコンポーネントに渡した属性は対象外 (README の制限)
 
-const text = fc.string({ unit: fc.constantFrom(..."ab -_&<>'\n;#é😀", "&amp;", "&nbsp;", "&#65;", "&amp", "\\n") });
+const text = fc.string({ unit: fc.constantFrom(...Array.from("ab -_&<>'\n;#é😀"), "&amp;", "&nbsp;", "&#65;", "&amp", "\\n") });
 
 /** 属性に書く式。`c0`〜`c2` は条件、`v` は実行時に決まる値 */
 const { expression } = fc.letrec<{ expression: string }>((tie) => ({
@@ -59,7 +59,10 @@ const { element } = fc.letrec<{ element: string }>((tie) => ({
 function render(source: string, conditions: boolean[], value: unknown): string {
   const { code, errors } = transformSync("a.tsx", source, { jsx: { runtime: "classic" } });
   assert.deepEqual(errors, []);
+  // 生成した JSX を実行して、React の実際の出力と比べる
+  // oxlint-disable-next-line typescript/no-implied-eval
   const component = new Function("React", "c0", "c1", "c2", "v", `${code}\nreturn root;`);
+  // oxlint-disable-next-line typescript/no-unsafe-argument, typescript/no-unsafe-call
   return renderToStaticMarkup(component(React, ...conditions, value));
 }
 

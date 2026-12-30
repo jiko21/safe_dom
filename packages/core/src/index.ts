@@ -18,8 +18,13 @@ const find = (root: ParentNode, attribute: string, value: string | undefined): E
 /** dataset のキー (userId) を属性名 (data-user-id) にする */
 const dataAttribute = (name: string): string => `data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
+const hasGetElementById = (root: ParentNode): root is ParentNode & Pick<Document, "getElementById"> =>
+  "getElementById" in root;
+
 function required<T>(element: unknown, description: string): T {
   if (!element) throw new Error(`Element not found: ${description}`);
+  // Schema はマークアップから生成した型で、実行時には検証できない。ここが信頼の境界
+  // oxlint-disable-next-line typescript/no-unsafe-type-assertion
   return element as T;
 }
 
@@ -41,10 +46,7 @@ export function typed<S extends HtmlSchema>({ root = document }: TypedOptions = 
 
   return {
     getElementById<K extends Id>(id: K): S["ids"][K] {
-      const element =
-        "getElementById" in root
-          ? (root as Document).getElementById(id)
-          : find(root, "id", id)[0];
+      const element = hasGetElementById(root) ? root.getElementById(id) : find(root, "id", id)[0];
       return required(element, `#${id}`);
     },
 

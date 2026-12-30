@@ -6,6 +6,10 @@ import { collect } from "./index.ts";
 const values = (code: string) =>
   collect("a.tsx", code).flatMap(({ attributes }) => attributes.map(({ name, values }) => [name, values]));
 
+test("treats an element written as an attribute value as dynamic", () => {
+  assert.deepEqual(values("<div data-a=<i /> />"), [["data-a", undefined]]);
+});
+
 test("distinguishes static values from dynamic values", () => {
   const code = `<div data-a="x" data-b={"y" satisfies T} data-c={1} data-d data-e={item.id} data-f={\`z\`} />`;
   assert.deepEqual(values(code), [

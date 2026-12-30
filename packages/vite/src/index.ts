@@ -28,7 +28,7 @@ export default function typesafeDom({
       files.set(file, collect(file, readFileSync(file, "utf8")));
     } catch (error) {
       // 編集途中の構文エラーでは、直前の結果を残す
-      warn(`typesafe-dom: ${(error as Error).message}`);
+      warn(`typesafe-dom: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
