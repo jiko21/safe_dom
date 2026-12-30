@@ -42,5 +42,5 @@ test("id の重複は HTML の位置に報告される", (t) => {
   const project = exampleWith(t, (html) => html.replace(`id="help-link"`, `id="name"`));
   const { status, stdout } = check(project);
   assert.notEqual(status, 0);
-  assert.match(stdout, /index\.html\(6,\d+\): error .*id "name" が重複しています/);
+  assert.match(stdout, /index\.html\(6,\d+\): error .*Duplicate id "name"/);
 });

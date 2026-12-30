@@ -19,7 +19,7 @@ const find = (root: ParentNode, attribute: string, value: string | undefined): E
 const dataAttribute = (name: string): string => `data-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
 
 function required<T>(element: unknown, description: string): T {
-  if (!element) throw new Error(`要素が見つかりません: ${description}`);
+  if (!element) throw new Error(`Element not found: ${description}`);
   return element as T;
 }
 
