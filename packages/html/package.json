@@ -41,7 +41,7 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@typesafe-dom/html": "link:.",
-    "typescript": "7.1.1-rc"
+    "typescript": "7.1.2"
   },
   "engines": {
     "node": ">=26"
@@ -55,6 +55,6 @@
     }
   },
   "peerDependencies": {
-    "typescript": "^7.1.0-rc"
+    "typescript": "^7.1.2"
   }
 }
