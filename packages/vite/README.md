@@ -1,6 +1,6 @@
 # @typesafe-dom/vite
 
-JSX の `id` と `data-*` から `Schema` 型を生成する Vite plugin です。
+A Vite plugin that generates a `Schema` type from the `id` and `data-*` attributes in JSX.
 
 ```ts
 // vite.config.ts
@@ -17,13 +17,15 @@ const dom = typed<Schema>();
 dom.getByData("action", "save");
 ```
 
-生成は `vite build` と開発サーバーの起動時、ファイルの変更時に行います。
-`tsc` を単独で実行する CI のために、生成したファイルはコミットしてください。
+Install `@typesafe-dom/core` as a dependency and `@typesafe-dom/vite` as a dev dependency.
 
-## 制限
+The file is generated on `vite build`, when the dev server starts, and when a source file changes.
+Commit it so that CI can run `tsc` on its own.
 
-- HTML などのタグに直接書いた属性だけを拾います。コンポーネントに渡した属性と `{...props}` は追いません
-- 文字列などのリテラルと、分岐がすべてリテラルの三項演算子は、値を型にします
-- 実行時に決まる値がある `data-*` は、任意の文字列を受け付け、値の補完は出ません
-- 実行時に決まる `id` は型に出ません
-- 型はソースに書かれていることを表します。画面に描画されていることは保証しません
+## Limitations
+
+- Only attributes written directly on HTML, SVG and MathML tags are collected. The plugin does not trace attributes passed to components or spread via `{...props}`
+- Literals, and ternaries whose branches are all literals, become literal types
+- If a `data-*` attribute has a value that cannot be determined statically, any string is accepted and no value completions are available
+- An `id` that is only known at runtime does not appear in the types
+- The types describe what the source says. They do not guarantee that an element is rendered
