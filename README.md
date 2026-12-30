@@ -29,3 +29,7 @@ Packages import each other through their `dist` directories. Run `pnpm build` af
 
 Coverage counts only the `src` files that tests load directly. Code reached through another package's `dist` is not counted.
 Each CI run attaches the HTML report as the `coverage-report.html` artifact.
+
+## License
+
+[MIT](LICENSE)
