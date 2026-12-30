@@ -68,7 +68,7 @@ function* attributesOf(node: DefaultTreeAdapterTypes.Node): Generator<{ name: st
   if ("childNodes" in node) for (const child of node.childNodes) yield* attributesOf(child);
 }
 
-test("React が描画した id と data-* は、収集した値に含まれる", async (t) => {
+test("every value of an id or data-* attribute rendered by React is among the collected values", async (t) => {
   // 大文字を含む data-* や真偽値の id は、React が警告するが出力の確認には関係ない
   t.mock.method(console, "error", () => {});
   await fc.assert(
@@ -86,7 +86,7 @@ test("React が描画した id と data-* は、収集した値に含まれる",
             ({ name, values }) =>
               name === rendered.name && (values === undefined || values.includes(rendered.value)),
           );
-          assert.ok(covered, `${rendered.name}="${rendered.value}" が収集されていません: ${source}`);
+          assert.ok(covered, `${rendered.name}="${rendered.value}" was not collected: ${source}`);
         }
       },
     ),
