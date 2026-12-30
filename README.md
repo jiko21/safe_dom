@@ -30,6 +30,15 @@ Packages import each other through their `dist` directories. Run `pnpm build` af
 Coverage counts only the `src` files that tests load directly. Code reached through another package's `dist` is not counted.
 Each CI run attaches the HTML report as the `coverage-report.html` artifact.
 
+## Releasing
+
+1. Set the same version in every `packages/*/package.json` and merge it into `main`
+2. Tag that commit and push the tag: `git tag v0.1.1 && git push origin v0.1.1`
+3. The `Release` workflow stages the four packages with [trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+4. Approve them on npmjs.com under Staged Packages, `core` first
+
+Each package needs a trusted publisher on npmjs.com: repository `jiko21/safe_dom`, workflow `release.yml`, environment `npm`, allowed action `npm stage publish`.
+
 ## License
 
 [MIT](LICENSE)
