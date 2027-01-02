@@ -1,6 +1,6 @@
 # typesafe-dom
 
-[![coverage](https://raw.githubusercontent.com/jiko21/safe_dom/badges/coverage.svg)](https://github.com/jiko21/safe_dom/actions/workflows/ci.yml?query=branch%3Amain)
+[![coverage](https://raw.githubusercontent.com/jiko21/typesafe-dom/badges/coverage.svg)](https://github.com/jiko21/typesafe-dom/actions/workflows/ci.yml?query=branch%3Amain)
 
 Types for `id` and `data-*` attributes, generated from your markup.
 
@@ -59,7 +59,7 @@ Each CI run attaches the HTML report as the `coverage-report.html` artifact.
 3. The `Release` workflow stages the four packages with [trusted publishing](https://docs.npmjs.com/trusted-publishers/)
 4. Approve them on npmjs.com under Staged Packages, `core` first
 
-Each package needs a trusted publisher on npmjs.com: repository `jiko21/safe_dom`, workflow `release.yml`, environment `npm`, allowed action `npm stage publish`.
+Each package needs a trusted publisher on npmjs.com: repository `jiko21/typesafe-dom`, workflow `release.yml`, environment `npm`, allowed action `npm stage publish`.
 
 ## License
 

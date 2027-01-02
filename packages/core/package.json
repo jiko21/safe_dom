@@ -11,7 +11,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jiko21/safe_dom.git",
+    "url": "git+https://github.com/jiko21/typesafe-dom.git",
     "directory": "packages/core"
   },
   "type": "module",

@@ -1,7 +1,7 @@
 # @typesafe-dom/jsx
 
 Collects the `id` and `data-*` attributes written on intrinsic JSX elements.
-Most users want [@typesafe-dom/vite](https://github.com/jiko21/safe_dom/tree/main/packages/vite#readme), which uses this package.
+Most users want [@typesafe-dom/vite](https://github.com/jiko21/typesafe-dom/tree/main/packages/vite#readme), which uses this package.
 
 ```sh
 pnpm add @typesafe-dom/jsx
