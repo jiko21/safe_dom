@@ -4,6 +4,9 @@
   "scripts": {
     "build": "pnpm -r build",
     "test": "pnpm build && pnpm -r test",
+    "docs:build": "node scripts/docs.ts && pagefind --site docs/dist",
+    "docs:og": "pnpm docs:build && node scripts/og.ts",
+    "docs:preview": "pnpm docs:build --serve",
     "coverage": "pnpm build && node scripts/coverage.ts",
     "typecheck": "pnpm build && pnpm -r typecheck",
     "lint": "oxlint --deny-warnings"
@@ -19,9 +22,13 @@
   "packageManager": "pnpm@12.29.0",
   "type": "module",
   "devDependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/roboto-mono": "^6.0.1",
     "@types/node": "^26.6.12",
     "oxlint": "^1.100.0",
-    "oxlint-tsgolint": "^7.1.2000"
+    "oxlint-tsgolint": "^7.1.2000",
+    "pagefind": "^1.6.0",
+    "playwright": "1.66.1"
   },
   "engines": {
     "node": ">=26"

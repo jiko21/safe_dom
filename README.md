@@ -1,5 +1,7 @@
 # typesafe-dom
 
+![typesafe-dom — Type-safe DOM from your markup. Generate TypeScript types from IDs and data attributes in HTML or JSX.](docs/site/og.png)
+
 [![coverage](https://raw.githubusercontent.com/jiko21/typesafe-dom/badges/coverage.svg)](https://github.com/jiko21/typesafe-dom/actions/workflows/ci.yml?query=branch%3Amain)
 
 Types for `id` and `data-*` attributes, generated from your markup.
@@ -51,6 +53,14 @@ Packages import each other through their `dist` directories. Run `pnpm build` af
 
 Coverage counts only the `src` files that tests load directly. Code reached through another package's `dist` is not counted.
 Each CI run attaches the HTML report as the `coverage-report.html` artifact.
+
+## Documentation
+
+Edit the English site in [docs/site](docs/site). Run `pnpm docs:preview` to rebuild the site and serve it locally with Pagefind search. Restart the preview after edits. Give each new heading a unique ID so search results can link directly to it.
+
+`pnpm docs:build` replaces `docs/dist` with the site and its search index. Only that directory is published. To enable deployment, select **GitHub Actions** under **Settings → Pages** in the repository. The Documentation workflow runs on relevant pushes to `main` and can also be started manually on `main`.
+
+To regenerate the social preview after editing the design, run `pnpm exec playwright install chromium --only-shell` once, then `pnpm docs:og`. Commit the resulting `docs/site/og.png` with your changes. The build bundles Inter and Roboto Mono from Fontsource.
 
 ## Releasing
 
