@@ -1,6 +1,6 @@
 {
   "name": "@typesafe-dom/jsx",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Collects id and data-* attributes from JSX",
   "keywords": [
     "typescript",

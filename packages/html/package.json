@@ -1,6 +1,6 @@
 {
   "name": "@typesafe-dom/html",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "TypeScript content mapper that types id and data-* attributes from static HTML",
   "keywords": [
     "typescript",
