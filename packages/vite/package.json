@@ -1,6 +1,6 @@
 {
   "name": "@typesafe-dom/vite",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Vite plugin that generates DOM types from JSX",
   "keywords": [
     "typescript",
